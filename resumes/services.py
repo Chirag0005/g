@@ -77,16 +77,6 @@ def build_resume_context(resume: Resume, for_pdf: bool = False):
         additional_by_type.setdefault(info.section_type, []).append(info)
 
     profile_pic_src = None
-    if personal_info.profile_picture:
-        if for_pdf:
-            try:
-                pic_path = personal_info.profile_picture.path
-                if os.path.exists(pic_path):
-                    profile_pic_src = pic_path
-            except Exception:
-                profile_pic_src = None
-        else:
-            profile_pic_src = personal_info.profile_picture.url
 
     return {
         'resume': resume,

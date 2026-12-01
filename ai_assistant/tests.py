@@ -76,3 +76,14 @@ class AiAssistantTests(TestCase):
             content_type='application/json',
         )
         self.assertEqual(resp.status_code, 404)
+
+    @override_settings(GEMINI_API_KEY='fake-test-key', GEMINI_MODEL='gemini-2.5-flash')
+    @patch('ai_assistant.services.genai.Client')
+    def test_gemini_client_configures_v1beta_api_version(self, mock_client_cls):
+        from ai_assistant.services import _call_gemini
+        mock_instance = mock_client_cls.return_value
+        mock_instance.models.generate_content.return_value.text = 'Concise test summary.'
+        res = _call_gemini('Write a summary')
+        self.assertTrue(res['success'])
+        _, kwargs = mock_client_cls.call_args
+        self.assertEqual(kwargs['http_options'].api_version, 'v1beta')

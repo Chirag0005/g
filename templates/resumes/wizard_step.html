@@ -89,15 +89,10 @@
                                 {{ form.github }}
                                 {% if form.github.errors %}<div class="text-danger small mt-1">{{ form.github.errors.0 }}</div>{% endif %}
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-12">
                                 <label class="form-label small fw-semibold">Portfolio URL</label>
                                 {{ form.portfolio }}
                                 {% if form.portfolio.errors %}<div class="text-danger small mt-1">{{ form.portfolio.errors.0 }}</div>{% endif %}
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Profile Picture (Optional)</label>
-                                {{ form.profile_picture }}
-                                {% if form.profile_picture.errors %}<div class="text-danger small mt-1">{{ form.profile_picture.errors.0 }}</div>{% endif %}
                             </div>
                         </div>
 

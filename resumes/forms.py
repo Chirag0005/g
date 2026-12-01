@@ -4,8 +4,6 @@ Django Forms, ModelForms, and inlineformset_factory definitions
 for all 10 steps of the Resume Creation Wizard.
 """
 
-import os
-from PIL import Image
 from django import forms
 from django.core.exceptions import ValidationError
 from django.forms import inlineformset_factory
@@ -22,10 +20,6 @@ from .models import (
 )
 
 
-ALLOWED_PHOTO_EXT = {'.jpg', '.jpeg', '.png', '.webp'}
-MAX_PHOTO_BYTES = 3 * 1024 * 1024  # 3 MB
-
-
 class ResumeTitleForm(forms.ModelForm):
     """Used for creating a resume or updating its title/template."""
     class Meta:
@@ -38,12 +32,12 @@ class ResumeTitleForm(forms.ModelForm):
 
 
 class PersonalInfoStepForm(forms.ModelForm):
-    """Step 1: Personal Information & Contact Links (with Profile Picture validation)."""
+    """Step 1: Personal Information & Contact Links."""
     class Meta:
         model = PersonalInformation
         fields = [
             'full_name', 'professional_title', 'email', 'phone',
-            'location', 'linkedin', 'github', 'portfolio', 'profile_picture',
+            'location', 'linkedin', 'github', 'portfolio',
         ]
         widgets = {
             'full_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Chirag Bhardwaj'}),
@@ -54,7 +48,6 @@ class PersonalInfoStepForm(forms.ModelForm):
             'linkedin': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://linkedin.com/in/username'}),
             'github': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://github.com/username'}),
             'portfolio': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://yourportfolio.com'}),
-            'profile_picture': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': 'image/png,image/jpeg,image/webp'}),
         }
 
     def clean_full_name(self):
@@ -62,23 +55,6 @@ class PersonalInfoStepForm(forms.ModelForm):
         if not name:
             raise ValidationError("Full Name is required.")
         return name
-
-    def clean_profile_picture(self):
-        photo = self.cleaned_data.get('profile_picture')
-        if not photo or not hasattr(photo, 'size'):
-            return photo
-        ext = os.path.splitext(photo.name)[1].lower()
-        if ext not in ALLOWED_PHOTO_EXT:
-            raise ValidationError("Profile picture must be JPG, PNG, or WebP.")
-        if photo.size > MAX_PHOTO_BYTES:
-            raise ValidationError("Profile picture must be under 3 MB.")
-        try:
-            img = Image.open(photo)
-            img.verify()
-            photo.seek(0)
-        except Exception:
-            raise ValidationError("Invalid or corrupted image file.")
-        return photo
 
 
 class SummaryStepForm(forms.ModelForm):

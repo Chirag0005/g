@@ -57,7 +57,10 @@ def _call_gemini(prompt: str, temperature: float = 0.35, max_tokens: int = 1200)
     model_name = getattr(settings, 'GEMINI_MODEL', 'gemini-2.5-flash') or 'gemini-2.5-flash'
 
     try:
-        client = genai.Client(api_key=api_key)
+        client = genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(api_version='v1beta'),
+        )
         config = types.GenerateContentConfig(
             temperature=temperature,
             max_output_tokens=max_tokens,
