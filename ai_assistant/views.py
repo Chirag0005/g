@@ -69,8 +69,8 @@ def ai_improve_project_view(request: HttpRequest):
     technologies = str(payload.get('technologies', '')).strip()[:300]
     description = str(payload.get('description', '')).strip()[:2000]
 
-    if not description:
-        return JsonResponse({'success': False, 'error': 'Please enter a basic project description first.'}, status=400)
+    if not description and not name:
+        return JsonResponse({'success': False, 'error': 'Please enter a Project Name or Description first.'}, status=400)
 
     result = ai_services.improve_project_description(name, technologies, description)
     return JsonResponse(result)
@@ -88,8 +88,8 @@ def ai_improve_experience_view(request: HttpRequest):
     responsibilities = str(payload.get('responsibilities', '')).strip()[:2000]
     achievements = str(payload.get('achievements', '')).strip()[:1000]
 
-    if not responsibilities:
-        return JsonResponse({'success': False, 'error': 'Please enter basic responsibilities first.'}, status=400)
+    if not responsibilities and not job_title:
+        return JsonResponse({'success': False, 'error': 'Please enter a Job Title or Responsibilities first.'}, status=400)
 
     result = ai_services.improve_experience_description(job_title, company, responsibilities, achievements)
     return JsonResponse(result)

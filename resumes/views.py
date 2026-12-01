@@ -9,6 +9,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
+from django.views.decorators.cache import never_cache
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_POST
 
@@ -211,6 +212,7 @@ def create_sample_resume_view(request: HttpRequest):
 
 
 @login_required
+@never_cache
 def wizard_step_view(request: HttpRequest, pk: int, step: int = 1):
     """
     10-Step Resume Creation & Editing Wizard.

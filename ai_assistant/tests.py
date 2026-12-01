@@ -82,8 +82,11 @@ class AiAssistantTests(TestCase):
     def test_gemini_client_configures_v1beta_api_version(self, mock_client_cls):
         from ai_assistant.services import _call_gemini
         mock_instance = mock_client_cls.return_value
-        mock_instance.models.generate_content.return_value.text = 'Concise test summary.'
-        res = _call_gemini('Write a summary')
+        mock_instance.models.generate_content.return_value.text = '{"ats_score": 88}'
+        res = _call_gemini('Analyze ATS', response_mime_type='application/json')
         self.assertTrue(res['success'])
         _, kwargs = mock_client_cls.call_args
         self.assertEqual(kwargs['http_options'].api_version, 'v1beta')
+        _, gen_kwargs = mock_instance.models.generate_content.call_args
+        self.assertEqual(gen_kwargs['config'].response_mime_type, 'application/json')
+        self.assertEqual(gen_kwargs['config'].thinking_config.thinking_budget, 0)

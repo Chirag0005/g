@@ -67,6 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 let livePreviewTimer = null;
 let wizardFormDirty = false;
+let isWizardSubmitting = false;
 
 function initWizardLivePreview() {
     const wizardForm = document.getElementById('wizardStepForm');
@@ -87,18 +88,25 @@ function initWizardLivePreview() {
     wizardForm.addEventListener('input', markDirtyAndSync);
     wizardForm.addEventListener('change', markDirtyAndSync);
 
-    wizardForm.addEventListener('submit', () => {
+    wizardForm.addEventListener('submit', (e) => {
+        if (isWizardSubmitting) {
+            e.preventDefault();
+            return;
+        }
+        isWizardSubmitting = true;
         wizardFormDirty = false;
     });
 
     // Save automatically before navigating when clicking top stepper links
     document.querySelectorAll('a[data-wizard-step]').forEach((link) => {
         link.addEventListener('click', (e) => {
-            if (!wizardFormDirty) return;
+            if (!wizardFormDirty || isWizardSubmitting) return;
             const targetStep = link.getAttribute('data-wizard-step');
             const nextInput = wizardForm.querySelector('input[name="next_step"]');
             if (targetStep && nextInput) {
                 e.preventDefault();
+                isWizardSubmitting = true;
+                wizardFormDirty = false;
                 nextInput.value = targetStep;
                 wizardForm.submit();
             }

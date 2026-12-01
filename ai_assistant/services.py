@@ -24,6 +24,13 @@ ANTI_HALLUCINATION_SYSTEM_INSTRUCTION = (
 )
 
 
+def _strip_markdown(text: str) -> str:
+    """Removes raw Markdown formatting characters (**, __, `, #) for clean resume text."""
+    cleaned = text.replace('**', '').replace('__', '').replace('`', '')
+    cleaned = re.sub(r'^\s*#{1,6}\s*', '', cleaned, flags=re.MULTILINE)
+    return cleaned.strip()
+
+
 def _extract_json_block(raw_text: str):
     """Extracts and parses a JSON object from Gemini output cleanly."""
     cleaned = raw_text.strip()
@@ -37,10 +44,16 @@ def _extract_json_block(raw_text: str):
     return json.loads(cleaned)
 
 
-def _call_gemini(prompt: str, temperature: float = 0.35, max_tokens: int = 1200) -> dict:
+def _call_gemini(
+    prompt: str,
+    temperature: float = 0.35,
+    max_tokens: int = 2048,
+    response_mime_type: str = None,
+) -> dict:
     """
     Executes a request via the official Google GenAI SDK (`google-genai`).
-    Returns a standardized dict: {'success': bool, 'text': str, 'configured': bool, 'error': str}.
+    Uses v1beta for system_instruction compatibility and disables Gemini 2.5
+    thinking tokens so output JSON/bullets are never truncated.
     """
     api_key = getattr(settings, 'GEMINI_API_KEY', '') or ''
     if not api_key or api_key == 'your_gemini_api_key_here':
@@ -61,11 +74,17 @@ def _call_gemini(prompt: str, temperature: float = 0.35, max_tokens: int = 1200)
             api_key=api_key,
             http_options=types.HttpOptions(api_version='v1beta'),
         )
-        config = types.GenerateContentConfig(
-            temperature=temperature,
-            max_output_tokens=max_tokens,
-            system_instruction=ANTI_HALLUCINATION_SYSTEM_INSTRUCTION,
-        )
+        config_kwargs = {
+            'temperature': temperature,
+            'max_output_tokens': max_tokens,
+            'system_instruction': ANTI_HALLUCINATION_SYSTEM_INSTRUCTION,
+        }
+        if response_mime_type:
+            config_kwargs['response_mime_type'] = response_mime_type
+        if '2.5' in model_name.lower():
+            config_kwargs['thinking_config'] = types.ThinkingConfig(thinking_budget=0)
+
+        config = types.GenerateContentConfig(**config_kwargs)
         response = client.models.generate_content(
             model=model_name,
             contents=prompt,
@@ -106,77 +125,77 @@ Candidate Details:
 
 Strict formatting rules:
 - Output ONLY the final summary paragraph.
-- Do NOT include headings, multiple variations, introductions like "Here is your summary", or Markdown symbols (**, *, #).
+- Do NOT include headings, multiple variations, introductions like "Here is your summary", or Markdown symbols (**, *, `, #).
 - Base every claim strictly on the provided data.
 """
-    res = _call_gemini(prompt, temperature=0.35, max_tokens=450)
+    res = _call_gemini(prompt, temperature=0.35, max_tokens=1024)
     if not res['success']:
         return res
 
     cleaned = re.sub(r'^(\*\*.*?\*\*|Here is.*?:\s*)', '', res['text'], flags=re.IGNORECASE).strip()
-    cleaned = cleaned.replace('**', '').replace('__', '')
+    cleaned = _strip_markdown(cleaned)
     return {'success': True, 'configured': True, 'suggestion': cleaned}
 
 
 def improve_project_description(project_name: str, technologies: str, raw_description: str) -> dict:
-    """Feature 2: Converts basic project notes into 3-4 strong action-oriented bullet points."""
+    """Feature 2: Converts project details into 3-4 strong action-oriented bullet points."""
     prompt = f"""
-Rewrite the following project description into 3 to 4 concise, ATS-friendly resume bullet points.
+Write 3 to 4 concise, ATS-friendly resume bullet points for the following project.
 
-Project Name: {project_name}
-Technologies Used: {technologies}
-User Notes: {raw_description}
+Project Name: {project_name or 'Software Project'}
+Technologies Used: {technologies or 'Not specified'}
+User Notes: {raw_description or 'Draft professional bullet points describing this project without inventing fake metrics.'}
 
 Rules:
 - Start each bullet with a strong action verb and keep one bullet per line starting with "- ".
 - Mention only technologies and functionality stated above (use [X%] placeholder only if suggesting a metric).
-- Do NOT include introductory text or markdown bolding (**).
+- Do NOT include introductory text or any Markdown formatting (**, __, `, #).
 """
-    res = _call_gemini(prompt, temperature=0.3, max_tokens=500)
+    res = _call_gemini(prompt, temperature=0.3, max_tokens=1024)
     if not res['success']:
         return res
 
     lines = []
     for line in res['text'].splitlines():
-        s = re.sub(r'^[\s•\-\*]+', '', line).replace('**', '').strip()
+        s = _strip_markdown(re.sub(r'^[\s•\-\*]+', '', line))
         if s:
             lines.append(s)
     return {'success': True, 'configured': True, 'suggestion': '\n'.join(lines)}
 
 
 def improve_experience_description(job_title: str, company: str, responsibilities: str, achievements: str = '') -> dict:
-    """Feature 3: Converts basic job responsibilities into high-impact XYZ-style bullet points."""
+    """Feature 3: Converts work responsibilities into high-impact resume bullet points."""
     prompt = f"""
-Improve the following work experience responsibilities into 3 to 5 strong resume bullet points.
+Write 3 to 5 strong, professional resume bullet points for the following role.
 
-Job Title: {job_title}
-Company: {company}
-Responsibilities: {responsibilities}
+Job Title: {job_title or 'Team Member'}
+Company: {company or 'Organization'}
+Responsibilities: {responsibilities or 'Draft clear, realistic responsibility bullets for this role without inventing fake metrics.'}
 Achievements: {achievements}
 
 Rules:
-- Each line must be a single clear resume bullet starting with an action verb (no intro, no markdown **).
+- Each line must be a single clear resume bullet starting with an action verb (no intro, no **, __, or backticks `).
 - Strictly preserve facts provided by the user; do not invent numbers or company achievements.
 """
-    res = _call_gemini(prompt, temperature=0.3, max_tokens=550)
+    res = _call_gemini(prompt, temperature=0.3, max_tokens=1024)
     if not res['success']:
         return res
 
     lines = []
     for line in res['text'].splitlines():
-        s = re.sub(r'^[\s•\-\*]+', '', line).replace('**', '').strip()
+        s = _strip_markdown(re.sub(r'^[\s•\-\*]+', '', line))
         if s:
             lines.append(s)
     return {'success': True, 'configured': True, 'suggestion': '\n'.join(lines)}
 
 
 def suggest_skills(target_role: str, existing_skills: list) -> dict:
-    """Feature 4: Recommends categorized skills relevant to the target role."""
+    """Feature 4: Recommends categorized skills relevant to the target role as strict JSON."""
     prompt = f"""
 Based on the target role "{target_role}" and existing skills {json.dumps(existing_skills)},
-suggest relevant complementary skills that a candidate targeting this role commonly needs.
+suggest 3 to 5 relevant skills per category that a candidate targeting this role needs.
 
-Return ONLY valid JSON with this exact structure:
+Return strictly a JSON object with these keys:
 {{
   "Programming Languages": ["skill1", "skill2"],
   "Frameworks": ["skill1", "skill2"],
@@ -186,7 +205,12 @@ Return ONLY valid JSON with this exact structure:
 }}
 Do not repeat skills already in {json.dumps(existing_skills)}.
 """
-    res = _call_gemini(prompt, temperature=0.35, max_tokens=600)
+    res = _call_gemini(
+        prompt,
+        temperature=0.35,
+        max_tokens=1500,
+        response_mime_type='application/json',
+    )
     if not res['success']:
         return res
 
@@ -194,7 +218,11 @@ Do not repeat skills already in {json.dumps(existing_skills)}.
         parsed = _extract_json_block(res['text'])
         return {'success': True, 'configured': True, 'data': parsed}
     except Exception:
-        return {'success': True, 'configured': True, 'data': {'Recommended Skills': [res['text']]}}
+        return {
+            'success': False,
+            'configured': True,
+            'error': 'Could not parse skill suggestions JSON. Please try again.',
+        }
 
 
 def analyze_ats_resume(resume_data: dict) -> dict:
@@ -203,7 +231,7 @@ def analyze_ats_resume(resume_data: dict) -> dict:
 Perform an honest, diagnostic ATS compatibility evaluation on this resume JSON:
 {json.dumps(resume_data)}
 
-Return ONLY valid JSON with this exact schema:
+Return strictly a JSON object with this exact schema:
 {{
   "ats_score": 78,
   "missing_sections": ["section1"],
@@ -212,9 +240,17 @@ Return ONLY valid JSON with this exact schema:
   "keyword_suggestions": ["keyword1", "keyword2"],
   "recommendations": ["actionable improvement 1", "actionable improvement 2"]
 }}
-Score must be an integer 0-100 reflecting actual completeness and clarity. Never invent credentials.
+Rules:
+- ats_score must be an integer 0-100 reflecting actual resume completeness, clarity, and quantified detail.
+- Keep each list concise (2 to 5 actionable items).
+- Never invent credentials or fake experience.
 """
-    res = _call_gemini(prompt, temperature=0.25, max_tokens=900)
+    res = _call_gemini(
+        prompt,
+        temperature=0.25,
+        max_tokens=2048,
+        response_mime_type='application/json',
+    )
     if not res['success']:
         return res
 
@@ -223,31 +259,24 @@ Score must be an integer 0-100 reflecting actual completeness and clarity. Never
         return {'success': True, 'configured': True, 'data': parsed}
     except Exception:
         return {
-            'success': True,
+            'success': False,
             'configured': True,
-            'data': {
-                'ats_score': None,
-                'missing_sections': [],
-                'weak_descriptions': [],
-                'formatting_suggestions': [],
-                'keyword_suggestions': [],
-                'recommendations': [res['text']],
-            },
+            'error': 'ATS analyzer received an incomplete response. Please click Analyze ATS Score again.',
         }
 
 
 def match_job_description(resume_data: dict, job_description: str) -> dict:
-    """Feature 6: Compares saved resume against a target job posting."""
+    """Feature 6: Compares saved resume against a target job posting or role."""
     prompt = f"""
-Compare the candidate's resume against the target job description.
+Compare the candidate's resume against the target job description or target role.
 
 Resume:
 {json.dumps(resume_data)}
 
-Job Description:
+Target Job Description / Role:
 {job_description}
 
-Return ONLY valid JSON with this exact schema:
+Return strictly a JSON object with this exact schema:
 {{
   "match_percentage": 75,
   "matching_skills": ["skill1", "skill2"],
@@ -256,9 +285,17 @@ Return ONLY valid JSON with this exact schema:
   "areas_requiring_improvement": ["area1"],
   "tailoring_suggestions": ["suggestion1", "suggestion2"]
 }}
-Only classify a skill as matching if it genuinely appears in the candidate's resume.
+Rules:
+- Only classify a skill as matching if it genuinely appears in the candidate's resume.
+- If the user provided a short role title (e.g. "front end developer"), evaluate against standard industry requirements for that role.
+- Keep each list concise (2 to 6 clear items).
 """
-    res = _call_gemini(prompt, temperature=0.25, max_tokens=950)
+    res = _call_gemini(
+        prompt,
+        temperature=0.25,
+        max_tokens=2048,
+        response_mime_type='application/json',
+    )
     if not res['success']:
         return res
 
@@ -267,14 +304,7 @@ Only classify a skill as matching if it genuinely appears in the candidate's res
         return {'success': True, 'configured': True, 'data': parsed}
     except Exception:
         return {
-            'success': True,
+            'success': False,
             'configured': True,
-            'data': {
-                'match_percentage': None,
-                'matching_skills': [],
-                'missing_skills': [],
-                'relevant_keywords': [],
-                'areas_requiring_improvement': [],
-                'tailoring_suggestions': [res['text']],
-            },
+            'error': 'Job matcher received an incomplete response. Please try again.',
         }
