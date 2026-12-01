@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{{ personal.full_name|default:resume.title }}</title>
+<style>
+    @page {
+        size: A4;
+        margin: 15mm 16mm;
+    }
+    body {
+        font-family: Times, "Times New Roman", Georgia, serif;
+        color: #111827;
+        font-size: 10.5pt;
+        line-height: 1.42;
+        margin: 0;
+        padding: {% if for_pdf %}0{% else %}26px 30px{% endif %};
+        background: #FFFFFF;
+    }
+    .classic-header {
+        text-align: center;
+        border-bottom: 2px solid #000000;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+    }
+    .classic-name {
+        font-size: 22pt;
+        font-weight: bold;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        color: #000000;
+        margin: 0 0 3px 0;
+    }
+    .classic-title {
+        font-size: 11pt;
+        font-style: italic;
+        color: #374151;
+        margin-bottom: 5px;
+    }
+    .classic-contact {
+        font-size: 9.2pt;
+        color: #1F2937;
+    }
+    .classic-contact a {
+        color: #000000;
+        text-decoration: underline;
+    }
+    .section {
+        margin-bottom: 12px;
+    }
+    .section-heading {
+        font-size: 11pt;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #000000;
+        border-bottom: 1px solid #000000;
+        padding-bottom: 2px;
+        margin: 0 0 7px 0;
+        page-break-after: avoid;
+    }
+    .item {
+        margin-bottom: 8px;
+        page-break-inside: avoid;
+    }
+    .item-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .item-title {
+        font-weight: bold;
+        color: #000000;
+    }
+    .item-date {
+        text-align: right;
+        font-style: italic;
+        font-size: 9.5pt;
+        color: #374151;
+        white-space: nowrap;
+    }
+    ul.classic-list {
+        margin: 3px 0 0 0;
+        padding-left: 18px;
+    }
+    ul.classic-list li {
+        margin-bottom: 2px;
+    }
+</style>
+</head>
+<body>
+
+<div class="classic-header">
+    {% if profile_pic_src %}
+        <div style="margin-bottom:6px;">
+            <img src="{{ profile_pic_src }}" style="width:62px;height:62px;border-radius:50%;border:1px solid #111;" alt="Photo">
+        </div>
+    {% endif %}
+    <div class="classic-name">{{ personal.full_name|default:"Your Full Name" }}</div>
+    {% if personal.professional_title %}
+        <div class="classic-title">{{ personal.professional_title }}</div>
+    {% endif %}
+    <div class="classic-contact">
+        {% if personal.location %}{{ personal.location }}{% endif %}
+        {% if personal.phone %}{% if personal.location %} &bull; {% endif %}{{ personal.phone }}{% endif %}
+        {% if personal.email %}{% if personal.location or personal.phone %} &bull; {% endif %}{{ personal.email }}{% endif %}
+    </div>
+    {% if personal.linkedin or personal.github or personal.portfolio %}
+    <div class="classic-contact" style="margin-top:2px;">
+        {% if personal.linkedin %}<a href="{{ personal.linkedin }}">LinkedIn</a>{% endif %}
+        {% if personal.github %}{% if personal.linkedin %} &bull; {% endif %}<a href="{{ personal.github }}">GitHub</a>{% endif %}
+        {% if personal.portfolio %}{% if personal.linkedin or personal.github %} &bull; {% endif %}<a href="{{ personal.portfolio }}">Portfolio</a>{% endif %}
+    </div>
+    {% endif %}
+</div>
+
+{% if personal.professional_summary or personal.career_objective %}
+<div class="section">
+    <div class="section-heading">Executive Profile</div>
+    {% if personal.professional_summary %}<p style="margin:0 0 4px 0;">{{ personal.professional_summary }}</p>{% endif %}
+    {% if personal.career_objective %}<p style="margin:0;">{{ personal.career_objective }}</p>{% endif %}
+</div>
+{% endif %}
+
+{% if educations %}
+<div class="section">
+    <div class="section-heading">Education</div>
+    {% for edu in educations %}
+    <div class="item">
+        <table class="item-table">
+            <tr>
+                <td><span class="item-title">{{ edu.institution }}</span>{% if edu.location %}, {{ edu.location }}{% endif %}</td>
+                <td class="item-date">{{ edu.start_year }}{% if edu.end_year %} &ndash; {{ edu.end_year }}{% endif %}</td>
+            </tr>
+        </table>
+        <div><em>{{ edu.degree }}</em>{% if edu.cgpa %} &mdash; {{ edu.cgpa }}{% endif %}</div>
+        {% if edu.description %}<div style="font-size:9.5pt;">{{ edu.description }}</div>{% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if experiences %}
+<div class="section">
+    <div class="section-heading">Professional Experience</div>
+    {% for item in experiences %}
+    <div class="item">
+        <table class="item-table">
+            <tr>
+                <td><span class="item-title">{{ item.obj.company }}</span> &mdash; <em>{{ item.obj.job_title }}</em> ({{ item.obj.employment_type }})</td>
+                <td class="item-date">{{ item.obj.start_date }}{% if item.obj.currently_working %} &ndash; Present{% elif item.obj.end_date %} &ndash; {{ item.obj.end_date }}{% endif %}</td>
+            </tr>
+        </table>
+        {% if item.resp_bullets or item.ach_bullets %}
+        <ul class="classic-list">
+            {% for b in item.resp_bullets %}<li>{{ b }}</li>{% endfor %}
+            {% for a in item.ach_bullets %}<li><strong>Key Achievement:</strong> {{ a }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if projects %}
+<div class="section">
+    <div class="section-heading">Key Projects</div>
+    {% for item in projects %}
+    <div class="item">
+        <table class="item-table">
+            <tr>
+                <td><span class="item-title">{{ item.obj.name }}</span>{% if item.obj.technologies %} (<em>{{ item.obj.technologies }}</em>){% endif %}</td>
+                <td class="item-date">
+                    {% if item.obj.github_url %}<a href="{{ item.obj.github_url }}">Source</a>{% endif %}
+                </td>
+            </tr>
+        </table>
+        {% if item.desc_bullets %}
+        <ul class="classic-list">
+            {% for b in item.desc_bullets %}<li>{{ b }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if skills_by_category %}
+<div class="section">
+    <div class="section-heading">Skills</div>
+    {% for cat, names in skills_by_category.items %}
+        <div style="margin-bottom:3px;"><strong>{{ cat }}:</strong> {{ names|join:", " }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if certifications %}
+<div class="section">
+    <div class="section-heading">Certifications</div>
+    <ul class="classic-list">
+        {% for cert in certifications %}
+        <li><strong>{{ cert.name }}</strong>{% if cert.organization %}, {{ cert.organization }}{% endif %}{% if cert.issue_date %} ({{ cert.issue_date }}){% endif %}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+{% if additional_by_type %}
+    {% for sec_type, entries in additional_by_type.items %}
+    <div class="section">
+        <div class="section-heading">{{ sec_type }}</div>
+        <ul class="classic-list">
+            {% for entry in entries %}
+            <li><strong>{{ entry.title }}</strong>{% if entry.description %} &mdash; {{ entry.description }}{% endif %}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endfor %}
+{% endif %}
+
+</body>
+</html>

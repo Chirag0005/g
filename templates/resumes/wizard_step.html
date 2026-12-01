@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid px-lg-5 py-4">
+    <!-- Top Wizard Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+        <div>
+            <div class="small text-muted mb-1">
+                <a href="{% url 'resumes:dashboard' %}" class="text-decoration-none"><i class="fa-solid fa-arrow-left me-1"></i> Dashboard</a>
+                &nbsp;/&nbsp; Step {{ current_step }} of 10
+            </div>
+            <h3 class="fw-bold mb-0">{{ resume.title }}</h3>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span id="liveSaveStatus" class="badge bg-light text-muted border px-3 py-2">
+                <i class="fa-solid fa-circle-check text-success me-1"></i> Synced
+            </span>
+            <a href="{% url 'resumes:preview' resume.id %}" class="btn btn-saas-outline btn-sm px-3">
+                <i class="fa-regular fa-eye me-1"></i> Full Preview
+            </a>
+            <a href="{% url 'resumes:download_pdf' resume.id %}" class="btn btn-saas-primary btn-sm px-3">
+                <i class="fa-solid fa-file-arrow-down me-1"></i> Download PDF
+            </a>
+        </div>
+    </div>
+
+    <!-- 10-Step Navigation Stepper -->
+    <div class="saas-card p-3 mb-4">
+        <div class="wizard-stepper">
+            {% for s_num, s_label in steps %}
+                <a href="{% url 'resumes:wizard_step' resume.id s_num %}"
+                   data-wizard-step="{{ s_num }}"
+                   class="wizard-step-pill {% if s_num == current_step %}active{% elif s_num < current_step %}completed{% endif %}">
+                    <span>{{ s_num }}.</span> {{ s_label }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- LEFT COLUMN: WIZARD STEP FORM -->
+        <div class="col-lg-6">
+            <div class="saas-card p-4">
+
+                <!-- STEP 1: PERSONAL INFORMATION -->
+                {% if current_step == 1 %}
+                    <h4 class="fw-bold mb-1">Step 1: Personal Information</h4>
+                    <p class="small text-muted mb-4">Your header details and contact links across all templates.</p>
+
+                    <form id="wizardStepForm" method="post" enctype="multipart/form-data" data-live-sync-url="{% url 'resumes:live_preview_sync' resume.id current_step %}" novalidate>
+                        {% csrf_token %}
+                        <input type="hidden" name="next_step" value="2">
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Resume Title (Internal Label)</label>
+                            <input type="text" name="resume_title" class="form-control" value="{{ resume.title }}">
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Full Name <span class="text-danger">*</span></label>
+                                {{ form.full_name }}
+                                {% if form.full_name.errors %}<div class="text-danger small mt-1">{{ form.full_name.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Professional Title</label>
+                                {{ form.professional_title }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Email</label>
+                                {{ form.email }}
+                                {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Phone Number</label>
+                                {{ form.phone }}
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label small fw-semibold">Location (City, Country)</label>
+                                {{ form.location }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">LinkedIn URL</label>
+                                {{ form.linkedin }}
+                                {% if form.linkedin.errors %}<div class="text-danger small mt-1">{{ form.linkedin.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">GitHub URL</label>
+                                {{ form.github }}
+                                {% if form.github.errors %}<div class="text-danger small mt-1">{{ form.github.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Portfolio URL</label>
+                                {{ form.portfolio }}
+                                {% if form.portfolio.errors %}<div class="text-danger small mt-1">{{ form.portfolio.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Profile Picture (Optional)</label>
+                                {{ form.profile_picture }}
+                                {% if form.profile_picture.errors %}<div class="text-danger small mt-1">{{ form.profile_picture.errors.0 }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                            <button type="submit" class="btn btn-saas-primary px-4">
+                                Save &amp; Next: Summary <i class="fa-solid fa-arrow-right ms-1"></i>
+                            </button>
+                        </div>
+                    </form>
+
+                <!-- STEP 2: PROFESSIONAL SUMMARY & OBJECTIVE -->
+                {% elif current_step == 2 %}
+                    <h4 class="fw-bold mb-1">Step 2: Professional Summary &amp; Objective</h4>
+                    <p class="small text-muted mb-3">Summarize your expertise or let Gemini AI draft a suggestion based on your saved profile.</p>
+
+                    <!-- Gemini AI Summary Assistant -->
+                    <div class="ai-box mb-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <span class="fw-bold small" style="color:var(--purple-600);"><i class="fa-solid fa-wand-magic-sparkles me-1"></i> Gemini AI Summary Writer</span>
+                        </div>
+                        <div class="input-group input-group-sm">
+                            <input type="text" id="aiSummaryTargetRole" class="form-control" value="{{ personal.professional_title }}" placeholder="Target job role (e.g. Backend Django Engineer)">
+                            <button type="button" id="btnAiGenerateSummary" class="btn btn-saas-primary" onclick="generateSummaryWithAi({{ resume.id }})">
+                                <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Generate with AI
+                            </button>
+                        </div>
+                        <div id="aiSummaryErrorBox" class="alert alert-warning small mt-2 mb-0 d-none"></div>
+                        <div id="aiSummaryResultBox" class="mt-3 d-none">
+                            <label class="small fw-semibold text-dark mb-1">AI Suggestion (Edit freely before accepting):</label>
+                            <textarea id="aiSummarySuggestionText" class="form-control form-control-sm mb-2" rows="4"></textarea>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-success btn-sm" onclick="acceptAiSummary()"><i class="fa-solid fa-check me-1"></i> Accept into Summary</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="rejectAiBox('aiSummaryResultBox')">Reject</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="wizardStepForm" method="post" data-live-sync-url="{% url 'resumes:live_preview_sync' resume.id current_step %}" novalidate>
+                        {% csrf_token %}
+                        <input type="hidden" name="next_step" value="3">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Professional Summary</label>
+                            {{ form.professional_summary }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Career Objective (Optional)</label>
+                            {{ form.career_objective }}
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                            <a href="{% url 'resumes:wizard_step' resume.id 1 %}" class="btn btn-saas-outline">Previous</a>
+                            <button type="submit" class="btn btn-saas-primary px-4">
+                                Save &amp; Next: Education <i class="fa-solid fa-arrow-right ms-1"></i>
+                            </button>
+                        </div>
+                    </form>
+
+                <!-- STEPS 3, 4, 5, 6, 7, 8: STRUCTURED FORMSETS -->
+                {% elif current_step >= 3 and current_step <= 8 %}
+                    {% if current_step == 3 %}
+                        <h4 class="fw-bold mb-1">Step 3: Education</h4>
+                        <p class="small text-muted mb-3">Add your degrees, universities, years, and grades.</p>
+                    {% elif current_step == 4 %}
+                        <h4 class="fw-bold mb-1">Step 4: Work Experience</h4>
+                        <p class="small text-muted mb-3">Add internships or full-time roles. Use Gemini AI to elevate bullet points.</p>
+                    {% elif current_step == 5 %}
+                        <h4 class="fw-bold mb-1">Step 5: Projects</h4>
+                        <p class="small text-muted mb-3">Showcase technical projects with technologies, GitHub links, and AI-polished descriptions.</p>
+                    {% elif current_step == 6 %}
+                        <h4 class="fw-bold mb-1">Step 6: Categorized Skills</h4>
+                        <p class="small text-muted mb-3">Organize skills across Languages, Frameworks, Databases, Tools, and Soft Skills.</p>
+                        <!-- Gemini Skill Suggester -->
+                        <div class="ai-box mb-3">
+                            <div class="fw-bold small mb-2" style="color:var(--purple-600);"><i class="fa-solid fa-sparkles me-1"></i> AI Role-Based Skill Suggestions</div>
+                            <div class="input-group input-group-sm">
+                                <input type="text" id="aiSkillTargetRole" class="form-control" value="{{ personal.professional_title }}" placeholder="Target role (e.g. Full Stack Developer)">
+                                <button type="button" id="btnAiSuggestSkills" class="btn btn-saas-primary" onclick="suggestSkillsWithAi({{ resume.id }})">
+                                    <i class="fa-solid fa-sparkles me-1"></i> Suggest Skills
+                                </button>
+                            </div>
+                            <div id="aiSkillsErrorBox" class="alert alert-warning small mt-2 mb-0 d-none"></div>
+                            <div id="aiSkillsResultBox" class="mt-3 d-none"></div>
+                        </div>
+                    {% elif current_step == 7 %}
+                        <h4 class="fw-bold mb-1">Step 7: Certifications &amp; Credentials</h4>
+                        <p class="small text-muted mb-3">Add verified certificates or skip to the next step.</p>
+                    {% elif current_step == 8 %}
+                        <h4 class="fw-bold mb-1">Step 8: Additional Information (Optional)</h4>
+                        <p class="small text-muted mb-3">Include Languages, Interests, Volunteer Experience, Awards, or Publications—or skip directly to Templates.</p>
+                    {% endif %}
+
+                    <form id="wizardStepForm" method="post" data-live-sync-url="{% url 'resumes:live_preview_sync' resume.id current_step %}" novalidate>
+                        {% csrf_token %}
+                        <input type="hidden" name="next_step" value="{{ current_step|add:1 }}">
+                        {{ formset.management_form }}
+
+                        {% if formset.non_form_errors %}
+                            <div class="alert alert-danger small">{{ formset.non_form_errors }}</div>
+                        {% endif %}
+
+                        <div id="formsetEntriesContainer">
+                            {% for f in formset %}
+                                {% include 'resumes/includes/formset_card.html' with f=f step=current_step %}
+                            {% endfor %}
+                        </div>
+
+                        <!-- Hidden Empty Form Template for Dynamic JS Insertion -->
+                        <template id="emptyFormsetTemplate">
+                            {% include 'resumes/includes/formset_card.html' with f=formset.empty_form step=current_step %}
+                        </template>
+
+                        <button type="button" id="btnAddFormsetEntry" class="btn btn-saas-outline btn-sm mb-3">
+                            <i class="fa-solid fa-plus me-1"></i> Add Another Entry
+                        </button>
+
+                        <div class="d-flex justify-content-between mt-3 pt-3 border-top">
+                            <a href="{% url 'resumes:wizard_step' resume.id current_step|add:'-1' %}" class="btn btn-saas-outline">Previous</a>
+                            <div class="d-flex gap-2">
+                                {% if current_step == 7 or current_step == 8 %}
+                                    <a href="{% url 'resumes:wizard_step' resume.id current_step|add:1 %}" class="btn btn-light border">Skip</a>
+                                {% endif %}
+                                <button type="submit" class="btn btn-saas-primary px-4">
+                                    Save &amp; Next <i class="fa-solid fa-arrow-right ms-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                <!-- STEP 9: TEMPLATE SELECTION -->
+                {% elif current_step == 9 %}
+                    <h4 class="fw-bold mb-1">Step 9: Choose Your Resume Template</h4>
+                    <p class="small text-muted mb-4">Your saved information stays intact when switching between any layout.</p>
+
+                    <form id="wizardStepForm" method="post" data-live-sync-url="{% url 'resumes:live_preview_sync' resume.id current_step %}" novalidate>
+                        {% csrf_token %}
+                        <input type="hidden" name="next_step" value="10">
+
+                        <div class="row g-3">
+                            {% for tmpl in templates_catalog %}
+                            <div class="col-md-6">
+                                <label class="template-option-card d-block h-100 {% if resume.template_name == tmpl.slug %}selected{% endif %}">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="fw-bold text-dark">{{ tmpl.name }}</span>
+                                        <input type="radio" name="template_name" value="{{ tmpl.slug }}" {% if resume.template_name == tmpl.slug %}checked{% endif %}>
+                                    </div>
+                                    <span class="badge rounded-pill mb-2" style="background:{{ tmpl.accent_color }}; color:#fff;">{{ tmpl.badge_label }}</span>
+                                    <p class="small text-muted mb-0">{{ tmpl.description }}</p>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                            <a href="{% url 'resumes:wizard_step' resume.id 8 %}" class="btn btn-saas-outline">Previous</a>
+                            <button type="submit" class="btn btn-saas-primary px-4">
+                                Apply Template &amp; Final Preview <i class="fa-solid fa-arrow-right ms-1"></i>
+                            </button>
+                        </div>
+                    </form>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: LIVE RENDERED TEMPLATE PREVIEW -->
+        <div class="col-lg-6">
+            <div class="preview-frame-shell sticky-top" style="top: 76px;">
+                <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+                    <span class="small fw-bold text-dark">
+                        <i class="fa-regular fa-file-lines me-1 text-primary"></i>
+                        Live Preview &bull; <span id="liveTemplateLabel">{{ resume.template_display_name }}</span>
+                    </span>
+                    <button type="button" id="btnRefreshLivePreview" class="btn btn-sm btn-light border" onclick="refreshLivePreviewNow()">
+                        <i class="fa-solid fa-rotate-right"></i> Refresh
+                    </button>
+                </div>
+                <iframe id="livePreviewIframe" src="{% url 'resumes:preview_frame' resume.id %}" class="preview-iframe" title="Live Resume Preview"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

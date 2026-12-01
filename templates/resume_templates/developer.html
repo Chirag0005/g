@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{{ personal.full_name|default:resume.title }}</title>
+<style>
+    @page {
+        size: A4;
+        margin: 13mm 14mm;
+    }
+    body {
+        font-family: Helvetica, Arial, sans-serif;
+        color: #0F172A;
+        font-size: 9.8pt;
+        line-height: 1.42;
+        margin: 0;
+        padding: {% if for_pdf %}0{% else %}22px 26px{% endif %};
+        background: #FFFFFF;
+    }
+    .dev-banner {
+        background-color: #0F172A;
+        color: #F8FAFC;
+        padding: 16px 18px;
+        border-radius: 6px;
+        border-left: 5px solid #8B5CF6;
+        margin-bottom: 14px;
+    }
+    .dev-name {
+        font-size: 19pt;
+        font-weight: bold;
+        color: #FFFFFF;
+        margin: 0;
+    }
+    .dev-title {
+        font-family: Courier, "Courier New", monospace;
+        font-size: 10.2pt;
+        color: #A78BFA;
+        margin: 3px 0 7px 0;
+    }
+    .dev-links {
+        font-size: 8.8pt;
+        color: #CBD5E1;
+    }
+    .dev-links a {
+        color: #DDD6FE;
+        text-decoration: none;
+    }
+    .section {
+        margin-bottom: 13px;
+    }
+    .dev-sec-heading {
+        font-family: Courier, "Courier New", monospace;
+        font-size: 10.5pt;
+        font-weight: bold;
+        color: #0F172A;
+        background-color: #F1F5F9;
+        border-left: 4px solid #7C3AED;
+        padding: 4px 8px;
+        margin: 0 0 8px 0;
+        page-break-after: avoid;
+    }
+    .entry {
+        margin-bottom: 9px;
+        page-break-inside: avoid;
+    }
+    .entry-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .entry-title {
+        font-weight: bold;
+        color: #0F172A;
+        font-size: 10.2pt;
+    }
+    .tech-tag {
+        display: inline-block;
+        font-family: Courier, "Courier New", monospace;
+        background-color: #EEF2FF;
+        color: #3730A3;
+        border: 1px solid #C7D2FE;
+        font-size: 8.2pt;
+        padding: 1px 6px;
+        border-radius: 4px;
+        margin: 2px 3px 2px 0;
+    }
+    .entry-date {
+        text-align: right;
+        font-family: Courier, "Courier New", monospace;
+        font-size: 8.6pt;
+        color: #64748B;
+        white-space: nowrap;
+    }
+    ul.bullets {
+        margin: 3px 0 0 0;
+        padding-left: 16px;
+    }
+    ul.bullets li {
+        margin-bottom: 2px;
+    }
+</style>
+</head>
+<body>
+
+<!-- Developer Header -->
+<div class="dev-banner">
+    <table style="width:100%; border-collapse:collapse;">
+        <tr>
+            <td style="vertical-align: middle;">
+                <div class="dev-name">{{ personal.full_name|default:"Developer Name" }}</div>
+                {% if personal.professional_title %}
+                    <div class="dev-title">&gt;_ {{ personal.professional_title }}</div>
+                {% endif %}
+                <div class="dev-links">
+                    {% if personal.email %}{{ personal.email }}{% endif %}
+                    {% if personal.phone %} &bull; {{ personal.phone }}{% endif %}
+                    {% if personal.location %} &bull; {{ personal.location }}{% endif %}
+                </div>
+                {% if personal.github or personal.linkedin or personal.portfolio %}
+                <div class="dev-links" style="margin-top:4px;">
+                    {% if personal.github %}<a href="{{ personal.github }}">GitHub: {{ personal.github }}</a>{% endif %}
+                    {% if personal.portfolio %}{% if personal.github %} &nbsp;|&nbsp; {% endif %}<a href="{{ personal.portfolio }}">Portfolio: {{ personal.portfolio }}</a>{% endif %}
+                    {% if personal.linkedin %}{% if personal.github or personal.portfolio %} &nbsp;|&nbsp; {% endif %}<a href="{{ personal.linkedin }}">LinkedIn</a>{% endif %}
+                </div>
+                {% endif %}
+            </td>
+            {% if profile_pic_src %}
+            <td style="width:70px; text-align:right; vertical-align:middle;">
+                <img src="{{ profile_pic_src }}" style="width:62px;height:62px;border-radius:6px;border:2px solid #8B5CF6;" alt="Avatar">
+            </td>
+            {% endif %}
+        </tr>
+    </table>
+</div>
+
+<!-- Summary -->
+{% if personal.professional_summary or personal.career_objective %}
+<div class="section">
+    <div class="dev-sec-heading">// SUMMARY</div>
+    {% if personal.professional_summary %}<p style="margin:0 0 4px 0;">{{ personal.professional_summary }}</p>{% endif %}
+    {% if personal.career_objective %}<p style="margin:0;color:#475569;">{{ personal.career_objective }}</p>{% endif %}
+</div>
+{% endif %}
+
+<!-- Technical Skills (Prominent for Developers) -->
+{% if skills_by_category %}
+<div class="section">
+    <div class="dev-sec-heading">// TECHNICAL_STACK</div>
+    {% for cat, names in skills_by_category.items %}
+    <div style="margin-bottom:5px;">
+        <strong style="font-size:9pt; color:#1E293B;">{{ cat }}:</strong>
+        {% for sk in names %}<span class="tech-tag">{{ sk }}</span>{% endfor %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Engineering Projects (Prominent for Developers) -->
+{% if projects %}
+<div class="section">
+    <div class="dev-sec-heading">// ENGINEERING_PROJECTS</div>
+    {% for item in projects %}
+    <div class="entry">
+        <table class="entry-table">
+            <tr>
+                <td>
+                    <span class="entry-title">{{ item.obj.name }}</span>
+                    {% if item.obj.technologies %}
+                        <div style="font-family:Courier, monospace; font-size:8.6pt; color:#6D28D9; margin-top:1px;">[{{ item.obj.technologies }}]</div>
+                    {% endif %}
+                </td>
+                <td class="entry-date">
+                    {% if item.obj.github_url %}<a href="{{ item.obj.github_url }}" style="color:#1E3A8A;">Repo</a>{% endif %}
+                    {% if item.obj.live_url %}{% if item.obj.github_url %} | {% endif %}<a href="{{ item.obj.live_url }}" style="color:#6D28D9;">Demo</a>{% endif %}
+                </td>
+            </tr>
+        </table>
+        {% if item.desc_bullets %}
+        <ul class="bullets">
+            {% for b in item.desc_bullets %}<li>{{ b }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Experience -->
+{% if experiences %}
+<div class="section">
+    <div class="dev-sec-heading">// EXPERIENCE</div>
+    {% for item in experiences %}
+    <div class="entry">
+        <table class="entry-table">
+            <tr>
+                <td><span class="entry-title">{{ item.obj.job_title }}</span> @ {{ item.obj.company }} ({{ item.obj.employment_type }})</td>
+                <td class="entry-date">{{ item.obj.start_date }}{% if item.obj.currently_working %} - Present{% elif item.obj.end_date %} - {{ item.obj.end_date }}{% endif %}</td>
+            </tr>
+        </table>
+        {% if item.resp_bullets or item.ach_bullets %}
+        <ul class="bullets">
+            {% for b in item.resp_bullets %}<li>{{ b }}</li>{% endfor %}
+            {% for a in item.ach_bullets %}<li><strong>Impact:</strong> {{ a }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Education -->
+{% if educations %}
+<div class="section">
+    <div class="dev-sec-heading">// EDUCATION</div>
+    {% for edu in educations %}
+    <div class="entry">
+        <table class="entry-table">
+            <tr>
+                <td><span class="entry-title">{{ edu.degree }}</span> &mdash; {{ edu.institution }}{% if edu.cgpa %} ({{ edu.cgpa }}){% endif %}</td>
+                <td class="entry-date">{{ edu.start_year }}{% if edu.end_year %}-{{ edu.end_year }}{% endif %}</td>
+            </tr>
+        </table>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Certifications & Additional -->
+{% if certifications %}
+<div class="section">
+    <div class="dev-sec-heading">// CERTIFICATIONS</div>
+    <ul class="bullets">
+        {% for cert in certifications %}
+        <li><strong>{{ cert.name }}</strong>{% if cert.organization %} ({{ cert.organization }}){% endif %}{% if cert.issue_date %} &mdash; {{ cert.issue_date }}{% endif %}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+{% if additional_by_type %}
+    {% for sec_type, entries in additional_by_type.items %}
+    <div class="section">
+        <div class="dev-sec-heading">// {{ sec_type|upper }}</div>
+        <ul class="bullets">
+            {% for entry in entries %}
+            <li><strong>{{ entry.title }}</strong>{% if entry.description %}: {{ entry.description }}{% endif %}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endfor %}
+{% endif %}
+
+</body>
+</html>

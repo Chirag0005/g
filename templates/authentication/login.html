@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-7">
+            <div class="saas-card p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="brand-mark mx-auto mb-3" style="width:52px;height:52px;font-size:1.3rem;">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                    </div>
+                    <h3 class="fw-bold mb-1">Welcome Back</h3>
+                    <p class="text-muted small mb-0">Log in with your username or email to access your resumes.</p>
+                </div>
+
+                <form method="post" action="{% url 'accounts:login' %}">
+                    {% csrf_token %}
+                    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Username or Email</label>
+                        {{ form.login_id }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Password</label>
+                        <div class="input-group">
+                            {{ form.password }}
+                            <button type="button" class="btn btn-light border" onclick="togglePasswordInput('id_password', this)">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        {{ form.remember_me }}
+                        <label class="form-check-label small" for="id_remember_me">Remember me for 14 days</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-saas-primary w-100 py-2">
+                        <i class="fa-solid fa-lock-open me-1"></i> Sign In
+                    </button>
+                </form>
+
+                <div class="text-center mt-4 pt-3 border-top small text-muted">
+                    Don't have an account? <a href="{% url 'accounts:register' %}" class="fw-semibold text-decoration-none" style="color:var(--purple-600);">Sign Up Free</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

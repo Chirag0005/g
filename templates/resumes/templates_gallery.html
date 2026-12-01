@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <span class="hero-badge mb-2">4 Recruiter-Tested Designs</span>
+        <h2 class="fw-bold">Explore Resume Templates</h2>
+        <p class="text-muted mx-auto" style="max-width:600px;">Every template dynamically renders your saved database sections and exports cleanly to A4 PDF.</p>
+    </div>
+
+    <div class="row g-4">
+        {% for tmpl in templates_catalog %}
+        <div class="col-md-6">
+            <div class="saas-card saas-card-hover p-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="fw-bold mb-0">{{ tmpl.name }}</h4>
+                    <span class="badge rounded-pill px-3 py-2" style="background:var(--purple-soft); color:var(--purple-600);">{{ tmpl.badge_label }}</span>
+                </div>
+                <p class="text-muted small mb-4 flex-grow-1">{{ tmpl.description }}</p>
+
+                <div class="p-3 rounded-3 border bg-light mb-4">
+                    <div class="small fw-semibold mb-1" style="color:{{ tmpl.accent_color }};">Layout Highlights:</div>
+                    <div class="small text-muted">
+                        {% if tmpl.slug == 'modern' %}Single-column ATS structure &bull; Navy blue accents &bull; Executive clarity{% endif %}
+                        {% if tmpl.slug == 'classic' %}Traditional black &amp; white &bull; Serif typography &bull; Centered header{% endif %}
+                        {% if tmpl.slug == 'creative' %}Two-column layout &bull; Dark sidebar with contact &amp; skill pills{% endif %}
+                        {% if tmpl.slug == 'developer' %}Monospace headers &bull; GitHub/Demo links &bull; Prominent tech stack{% endif %}
+                    </div>
+                </div>
+
+                <a href="{% if user.is_authenticated %}{% url 'resumes:create_resume' %}?template={{ tmpl.slug }}{% else %}{% url 'accounts:register' %}{% endif %}" class="btn btn-saas-primary w-100">
+                    <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Build with {{ tmpl.name }}
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

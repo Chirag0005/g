@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section py-5">
+    <div class="container py-lg-4">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="hero-badge mb-3">
+                    <i class="fa-solid fa-sparkles"></i> Powered by Google Gemini AI &amp; Django
+                </div>
+                <h1 class="display-4 fw-bold mb-3" style="color:var(--navy-900); line-height:1.15;">
+                    Build a Resume That Gets You Noticed.
+                </h1>
+                <p class="lead text-muted mb-4">
+                    Create professional, ATS-friendly resumes in minutes with AI-powered writing assistance. Switch between four recruiter-approved templates and export crisp A4 PDFs anytime.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{% if user.is_authenticated %}{% url 'resumes:create_resume' %}{% else %}{% url 'accounts:register' %}{% endif %}" class="btn btn-saas-primary px-4 py-3 fs-6">
+                        <i class="fa-solid fa-rocket me-2"></i> Build My Resume
+                    </a>
+                    <a href="{% url 'resumes:templates_gallery' %}" class="btn btn-saas-outline px-4 py-3 fs-6">
+                        <i class="fa-regular fa-rectangle-list me-2"></i> Explore Templates
+                    </a>
+                </div>
+                <div class="d-flex flex-wrap gap-4 mt-4 pt-2 small text-muted">
+                    <span><i class="fa-solid fa-circle-check text-success me-1"></i> 4 Distinct Templates</span>
+                    <span><i class="fa-solid fa-circle-check text-success me-1"></i> Instant A4 PDF Export</span>
+                    <span><i class="fa-solid fa-circle-check text-success me-1"></i> 6 Gemini AI Tools</span>
+                </div>
+            </div>
+
+            <!-- Resume Mockup Preview -->
+            <div class="col-lg-6">
+                <div class="hero-mockup-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <div>
+                            <div class="fw-bold fs-5" style="color:var(--navy-700);">Aarav Sharma</div>
+                            <div class="small text-muted">Full-Stack Software Engineer &bull; New Delhi</div>
+                        </div>
+                        <span class="badge rounded-pill" style="background:var(--purple-soft); color:var(--purple-600);">
+                            <i class="fa-solid fa-gauge-high me-1"></i> ATS Score: 92/100
+                        </span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-4">
+                            <div class="p-3 rounded-3" style="background:#0F172A; color:#fff;">
+                                <div class="small fw-bold mb-2 text-uppercase" style="color:#C4B5FD; font-size:0.7rem;">Tech Stack</div>
+                                <div class="mockup-line purple" style="width:85%;"></div>
+                                <div class="mockup-line" style="width:70%; background:#334155;"></div>
+                                <div class="mockup-line purple" style="width:90%;"></div>
+                                <div class="mockup-line" style="width:65%; background:#334155;"></div>
+                                <div class="small fw-bold mt-3 mb-2 text-uppercase" style="color:#C4B5FD; font-size:0.7rem;">Education</div>
+                                <div class="mockup-line" style="width:95%; background:#475569;"></div>
+                                <div class="mockup-line" style="width:75%; background:#334155;"></div>
+                            </div>
+                        </div>
+                        <div class="col-8">
+                            <div class="small fw-bold text-uppercase mb-2" style="color:var(--navy-700); font-size:0.72rem;">Professional Summary</div>
+                            <div class="mockup-line accent" style="width:98%;"></div>
+                            <div class="mockup-line" style="width:92%;"></div>
+                            <div class="mockup-line" style="width:80%; margin-bottom:14px;"></div>
+
+                            <div class="small fw-bold text-uppercase mb-2" style="color:var(--navy-700); font-size:0.72rem;">Work Experience</div>
+                            <div class="mockup-line accent" style="width:60%;"></div>
+                            <div class="mockup-line" style="width:95%;"></div>
+                            <div class="mockup-line" style="width:88%; margin-bottom:14px;"></div>
+
+                            <div class="small fw-bold text-uppercase mb-2" style="color:var(--navy-700); font-size:0.72rem;">Key Engineering Projects</div>
+                            <div class="mockup-line purple" style="width:55%;"></div>
+                            <div class="mockup-line" style="width:94%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Core Features -->
+<section id="features" class="py-5">
+    <div class="container py-3">
+        <div class="text-center mb-5">
+            <span class="hero-badge mb-2">Platform Capabilities</span>
+            <h2 class="fw-bold">Everything You Need to Stand Out</h2>
+            <p class="text-muted mx-auto" style="max-width:600px;">Structured database persistence paired with intelligent Gemini AI assistance and recruiter-grade templates.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="saas-card saas-card-hover p-4 h-100">
+                    <div class="brand-mark mb-3"><i class="fa-solid fa-list-check"></i></div>
+                    <h5 class="fw-bold">10-Step Guided Wizard</h5>
+                    <p class="text-muted small mb-0">Step-by-step editor for Personal Info, Summary, Education, Experience, Projects, Categorized Skills, Certifications, and Additional Sections.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="saas-card saas-card-hover p-4 h-100">
+                    <div class="brand-mark mb-3"><i class="fa-solid fa-layer-group"></i></div>
+                    <h5 class="fw-bold">4 Switchable Templates</h5>
+                    <p class="text-muted small mb-0">Switch between Modern Professional, Classic Corporate, Creative Modern, and Tech Developer anytime without losing a single word of data.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="saas-card saas-card-hover p-4 h-100">
+                    <div class="brand-mark mb-3"><i class="fa-solid fa-file-pdf"></i></div>
+                    <h5 class="fw-bold">Exact A4 PDF Export</h5>
+                    <p class="text-muted small mb-0">Generate clean, multi-page A4 PDF resumes directly on the backend matching your chosen template layout with proper page-break rules.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-5 bg-white border-top border-bottom">
+    <div class="container py-2">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">How It Works in 3 Simple Steps</h2>
+        </div>
+        <div class="row g-4 text-center">
+            <div class="col-md-4">
+                <div class="p-3">
+                    <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center fw-bold text-white fs-5" style="width:52px;height:52px;background:var(--navy-700);">1</div>
+                    <h5 class="fw-bold">Fill Structured Sections</h5>
+                    <p class="text-muted small">Add multiple education degrees, work experiences, projects, and categorized skills in our saved database wizard.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3">
+                    <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center fw-bold text-white fs-5" style="width:52px;height:52px;background:var(--purple-600);">2</div>
+                    <h5 class="fw-bold">Refine with Gemini AI</h5>
+                    <p class="text-muted small">Generate summaries, polish project &amp; experience bullet points, run ATS diagnostics, and match target job postings—accept or edit every suggestion.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3">
+                    <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center fw-bold text-white fs-5" style="width:52px;height:52px;background:var(--navy-900);">3</div>
+                    <h5 class="fw-bold">Pick Template &amp; Download PDF</h5>
+                    <p class="text-muted small">Preview your formatted resume in real time and download a crisp PDF named after you.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Available Templates Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+            <div>
+                <h2 class="fw-bold mb-1">Professionally Designed Resume Templates</h2>
+                <p class="text-muted mb-0">Distinct visual layouts engineered for both human recruiters and ATS parsers.</p>
+            </div>
+            <a href="{% url 'resumes:templates_gallery' %}" class="btn btn-saas-outline btn-sm px-3">View All Templates <i class="fa-solid fa-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row g-4">
+            {% for tmpl in templates_catalog %}
+            <div class="col-md-6 col-lg-3">
+                <div class="saas-card saas-card-hover p-4 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge rounded-pill px-3 py-1" style="background:var(--indigo-soft); color:var(--navy-700);">{{ tmpl.badge_label }}</span>
+                        <span style="width:16px;height:16px;border-radius:50%;background:{{ tmpl.accent_color }};display:inline-block;"></span>
+                    </div>
+                    <h5 class="fw-bold">{{ tmpl.name }}</h5>
+                    <p class="text-muted small flex-grow-1">{{ tmpl.description }}</p>
+                    <a href="{% if user.is_authenticated %}{% url 'resumes:create_resume' %}?template={{ tmpl.slug }}{% else %}{% url 'accounts:register' %}{% endif %}" class="btn btn-saas-outline btn-sm w-100 mt-2">
+                        Use Template
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- AI-Powered Features Section -->
+<section class="py-5 bg-white border-top border-bottom">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="hero-badge mb-2"><i class="fa-solid fa-robot"></i> Honest AI Assistance</span>
+            <h2 class="fw-bold">6 Gemini AI Career Copilot Tools</h2>
+            <p class="text-muted mx-auto" style="max-width:650px;">Every AI suggestion appears separately for you to Accept, Edit, or Reject—never overwriting your content or fabricating fake credentials.</p>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-6 col-lg-4">
+                <div class="ai-box h-100">
+                    <h6 class="fw-bold"><i class="fa-solid fa-pen-nib me-2" style="color:var(--purple-600);"></i>1. Summary Generator</h6>
+                    <p class="small text-muted mb-0">Synthesizes your real education, skills, and target job role into a sharp executive summary.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="ai-box h-100">
+                    <h6 class="fw-bold"><i class="fa-solid fa-code-branch me-2" style="color:var(--purple-600);"></i>2. Project Improver</h6>
+                    <p class="small text-muted mb-0">Transforms rough project notes into concise, action-verb bullet points.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="ai-box h-100">
+                    <h6 class="fw-bold"><i class="fa-solid fa-briefcase me-2" style="color:var(--purple-600);"></i>3. Experience Enhancer</h6>
+                    <p class="small text-muted mb-0">Converts plain job responsibilities into polished impact statements.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="ai-box h-100">
+                    <h6 class="fw-bold"><i class="fa-solid fa-tags me-2" style="color:var(--purple-600);"></i>4. Skill Recommendations</h6>
+                    <p class="small text-muted mb-0">Suggests categorized role-relevant skills with 1-click insertion into your skills list.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="ai-box h-100">
+                    <h6 class="fw-bold"><i class="fa-solid fa-magnifying-glass-chart me-2" style="color:var(--purple-600);"></i>5. ATS Resume Analyzer</h6>
+                    <p class="small text-muted mb-0">Audits completeness, missing sections, weak phrasing, and keyword optimization.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="ai-box h-100">
+                    <h6 class="fw-bold"><i class="fa-solid fa-bullseye me-2" style="color:var(--purple-600);"></i>6. Job Description Matcher</h6>
+                    <p class="small text-muted mb-0">Compares your saved resume directly against any pasted job posting to spot keyword gaps.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Sample Testimonials -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold mb-1">What Candidates Say</h2>
+            <p class="small text-muted">Sample user feedback illustrating typical campus &amp; early-career workflows</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="saas-card p-4 h-100">
+                    <p class="small text-muted mb-3">"The 10-step wizard helped me organize my internships and projects cleanly, and the Tech Developer template PDF came out crisp on the first try."</p>
+                    <div class="fw-bold small">Rohan Kulkarni <span class="text-muted fw-normal">&bull; Sample Testimonial (B.Tech CSE)</span></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="saas-card p-4 h-100">
+                    <p class="small text-muted mb-3">"Being able to accept or tweak Gemini's bullet suggestions without losing my original project text saved hours during placement season."</p>
+                    <div class="fw-bold small">Ananya Verma <span class="text-muted fw-normal">&bull; Sample Testimonial (Backend Intern)</span></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="saas-card p-4 h-100">
+                    <p class="small text-muted mb-3">"The Job Description Matcher immediately flagged missing keywords like PostgreSQL and Docker before I submitted my application."</p>
+                    <div class="fw-bold small">Siddharth Nair <span class="text-muted fw-normal">&bull; Sample Testimonial (Graduate Applicant)</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

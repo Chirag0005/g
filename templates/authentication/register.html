@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-8">
+            <div class="saas-card p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="brand-mark mx-auto mb-3" style="width:52px;height:52px;font-size:1.3rem;">
+                        <i class="fa-solid fa-user-plus"></i>
+                    </div>
+                    <h3 class="fw-bold mb-1">Create Your Account</h3>
+                    <p class="text-muted small mb-0">Save multiple resumes, switch templates, and export A4 PDFs.</p>
+                </div>
+
+                <form method="post" action="{% url 'accounts:register' %}" novalidate>
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Full Name <span class="text-danger">*</span></label>
+                        {{ form.full_name }}
+                        {% if form.full_name.errors %}<div class="text-danger small mt-1">{{ form.full_name.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Email Address <span class="text-danger">*</span></label>
+                        {{ form.email }}
+                        {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Username <span class="text-danger">*</span></label>
+                        {{ form.username }}
+                        {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Password <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            {{ form.password }}
+                            <button type="button" class="btn btn-light border" onclick="togglePasswordInput('id_password', this)">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                        {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold">Confirm Password <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            {{ form.confirm_password }}
+                            <button type="button" class="btn btn-light border" onclick="togglePasswordInput('id_confirm_password', this)">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                        {% if form.confirm_password.errors %}<div class="text-danger small mt-1">{{ form.confirm_password.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-saas-primary w-100 py-2">
+                        <i class="fa-solid fa-check me-1"></i> Create Account
+                    </button>
+                </form>
+
+                <div class="text-center mt-4 pt-3 border-top small text-muted">
+                    Already registered? <a href="{% url 'accounts:login' %}" class="fw-semibold text-decoration-none" style="color:var(--purple-600);">Log In</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

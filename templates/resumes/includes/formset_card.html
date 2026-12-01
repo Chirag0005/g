@@ -1,0 +1,103 @@
+<div class="formset-entry-card">
+    {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+
+    {% if step == 3 %}
+        <div class="row g-2">
+            <div class="col-md-6"><label class="form-label small fw-semibold mb-1">Degree</label>{{ f.degree }}</div>
+            <div class="col-md-6"><label class="form-label small fw-semibold mb-1">University / College</label>{{ f.institution }}</div>
+            <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Location</label>{{ f.location }}</div>
+            <div class="col-md-3"><label class="form-label small fw-semibold mb-1">Start Year</label>{{ f.start_year }}</div>
+            <div class="col-md-3"><label class="form-label small fw-semibold mb-1">End Year</label>{{ f.end_year }}</div>
+            <div class="col-md-2"><label class="form-label small fw-semibold mb-1">CGPA / %</label>{{ f.cgpa }}</div>
+            <div class="col-12"><label class="form-label small fw-semibold mb-1">Description (Optional)</label>{{ f.description }}</div>
+        </div>
+
+    {% elif step == 4 %}
+        <div class="row g-2">
+            <div class="col-md-6"><label class="form-label small fw-semibold mb-1">Job Title</label>{{ f.job_title }}</div>
+            <div class="col-md-6"><label class="form-label small fw-semibold mb-1">Company Name</label>{{ f.company }}</div>
+            <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Employment Type</label>{{ f.employment_type }}</div>
+            <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Start Date</label>{{ f.start_date }}</div>
+            <div class="col-md-4"><label class="form-label small fw-semibold mb-1">End Date</label>{{ f.end_date }}</div>
+            <div class="col-12">
+                <div class="form-check my-1">{{ f.currently_working }} <label class="form-check-label small">Currently working here</label></div>
+            </div>
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="form-label small fw-semibold mb-0">Responsibilities</label>
+                    <button type="button" class="btn btn-sm btn-saas-outline py-0 px-2" style="font-size:0.75rem;" onclick="improveExperienceCardWithAi(this)">
+                        <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Improve with AI
+                    </button>
+                </div>
+                {{ f.responsibilities }}
+            </div>
+            <div class="col-12"><label class="form-label small fw-semibold mb-1">Achievements (Optional)</label>{{ f.achievements }}</div>
+        </div>
+        <div class="ai-inline-error alert alert-warning small mt-2 mb-0 d-none"></div>
+        <div class="ai-inline-suggestion ai-box mt-2 d-none">
+            <label class="small fw-semibold mb-1">AI-Improved Bullets (Review &amp; Edit):</label>
+            <textarea class="ai-inline-textarea form-control form-control-sm mb-2" rows="4"></textarea>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-success btn-sm" onclick="acceptInlineSuggestion(this, 'textarea[name$=&quot;-responsibilities&quot;]')">Accept</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="this.closest('.ai-inline-suggestion').classList.add('d-none')">Reject</button>
+            </div>
+        </div>
+
+    {% elif step == 5 %}
+        <div class="row g-2">
+            <div class="col-md-6"><label class="form-label small fw-semibold mb-1">Project Name</label>{{ f.name }}</div>
+            <div class="col-md-6"><label class="form-label small fw-semibold mb-1">Technologies Used</label>{{ f.technologies }}</div>
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="form-label small fw-semibold mb-0">Project Description</label>
+                    <button type="button" class="btn btn-sm btn-saas-outline py-0 px-2" style="font-size:0.75rem;" onclick="improveProjectCardWithAi(this)">
+                        <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Improve with AI
+                    </button>
+                </div>
+                {{ f.description }}
+            </div>
+            <div class="col-md-6"><label class="form-label small fw-semibold mb-1">GitHub URL</label>{{ f.github_url }}</div>
+            <div class="col-md-6"><label class="form-label small fw-semibold mb-1">Live Project URL</label>{{ f.live_url }}</div>
+        </div>
+        <div class="ai-inline-error alert alert-warning small mt-2 mb-0 d-none"></div>
+        <div class="ai-inline-suggestion ai-box mt-2 d-none">
+            <label class="small fw-semibold mb-1">AI-Improved Project Bullets:</label>
+            <textarea class="ai-inline-textarea form-control form-control-sm mb-2" rows="4"></textarea>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-success btn-sm" onclick="acceptInlineSuggestion(this, 'textarea[name$=&quot;-description&quot;]')">Accept</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="this.closest('.ai-inline-suggestion').classList.add('d-none')">Reject</button>
+            </div>
+        </div>
+
+    {% elif step == 6 %}
+        <div class="row g-2 align-items-center">
+            <div class="col-md-5"><label class="form-label small fw-semibold mb-1">Category</label>{{ f.category }}</div>
+            <div class="col-md-7"><label class="form-label small fw-semibold mb-1">Skill Name</label>{{ f.name }}</div>
+        </div>
+
+    {% elif step == 7 %}
+        <div class="row g-2">
+            <div class="col-md-6"><label class="form-label small fw-semibold mb-1">Certification Name</label>{{ f.name }}</div>
+            <div class="col-md-6"><label class="form-label small fw-semibold mb-1">Issuing Organization</label>{{ f.organization }}</div>
+            <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Issue Date</label>{{ f.issue_date }}</div>
+            <div class="col-md-8"><label class="form-label small fw-semibold mb-1">Credential URL</label>{{ f.credential_url }}</div>
+        </div>
+
+    {% elif step == 8 %}
+        <div class="row g-2">
+            <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Section Type</label>{{ f.section_type }}</div>
+            <div class="col-md-8"><label class="form-label small fw-semibold mb-1">Title / Value</label>{{ f.title }}</div>
+            <div class="col-12"><label class="form-label small fw-semibold mb-1">Details (Optional)</label>{{ f.description }}</div>
+        </div>
+    {% endif %}
+
+    {% if f.errors %}
+        <div class="text-danger small mt-2">{{ f.errors }}</div>
+    {% endif %}
+
+    {% if f.DELETE %}
+        <div class="form-check mt-2 pt-2 border-top">
+            {{ f.DELETE }} <label class="form-check-label small text-danger">Delete this entry</label>
+        </div>
+    {% endif %}
+</div>

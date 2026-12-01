@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Dashboard Header -->
+    <div class="saas-card p-4 mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h2 class="fw-bold mb-1">Welcome, {{ user.get_full_name|default:user.username }}!</h2>
+                <p class="text-muted small mb-0">
+                    Manage your resumes, switch templates, refine content with Gemini AI, and export A4 PDFs.
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <form method="post" action="{% url 'resumes:create_sample_resume' %}" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-saas-outline">
+                        <i class="fa-solid fa-file-code me-1"></i> Create Sample Resume
+                    </button>
+                </form>
+                <a href="{% url 'resumes:create_resume' %}" class="btn btn-saas-primary px-4">
+                    <i class="fa-solid fa-plus me-1"></i> Create New Resume
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="saas-card p-3 d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="small text-muted fw-medium">Total Resumes Created</div>
+                    <div class="fs-2 fw-bold" style="color:var(--navy-700);">{{ total_resumes }}</div>
+                </div>
+                <div class="brand-mark"><i class="fa-solid fa-layer-group"></i></div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="saas-card p-3 h-100 d-flex flex-column justify-content-center">
+                <div class="small text-muted fw-medium mb-1">Recently Edited</div>
+                {% if recent_resumes %}
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for rec in recent_resumes %}
+                            <a href="{% url 'resumes:wizard_step' rec.id 1 %}" class="badge text-decoration-none px-3 py-2 rounded-pill" style="background:var(--indigo-soft); color:var(--navy-700);">
+                                <i class="fa-regular fa-file-lines me-1"></i> {{ rec.title }} ({{ rec.updated_at|date:"M d" }})
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="small text-muted">No recent edits yet.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Resumes Grid -->
+    {% if resumes %}
+        <div class="row g-4">
+            {% for res in resumes %}
+            <div class="col-md-6 col-lg-4">
+                <div class="saas-card saas-card-hover p-4 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="fw-bold mb-0 text-truncate" style="max-width:210px;" title="{{ res.title }}">{{ res.title }}</h5>
+                        <span class="badge rounded-pill" style="background:var(--purple-soft); color:var(--purple-600);">{{ res.template_display_name }}</span>
+                    </div>
+
+                    <div class="small text-muted mb-3">
+                        <div><i class="fa-regular fa-calendar-plus me-1"></i> Created: {{ res.created_at|date:"M d, Y" }}</div>
+                        <div><i class="fa-regular fa-clock me-1"></i> Updated: {{ res.updated_at|date:"M d, Y h:i A" }}</div>
+                    </div>
+
+                    <!-- Completion Progress -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Completeness</span>
+                            <strong>{{ res.completion_percentage }}%</strong>
+                        </div>
+                        <div class="progress" style="height:6px;">
+                            <div class="progress-bar" style="width:{{ res.completion_percentage }}%; background:linear-gradient(90deg, var(--navy-700), var(--purple-600));"></div>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto pt-3 border-top d-flex flex-wrap gap-2">
+                        <a href="{% url 'resumes:wizard_step' res.id 1 %}" class="btn btn-saas-primary btn-sm flex-grow-1">
+                            <i class="fa-solid fa-pen-to-square me-1"></i> Edit Resume
+                        </a>
+                        <a href="{% url 'resumes:preview' res.id %}" class="btn btn-saas-outline btn-sm" title="Preview Resume">
+                            <i class="fa-regular fa-eye"></i> Preview
+                        </a>
+                        <a href="{% url 'resumes:download_pdf' res.id %}" class="btn btn-saas-outline btn-sm" title="Download PDF">
+                            <i class="fa-solid fa-file-arrow-down"></i> PDF
+                        </a>
+                        <form method="post" action="{% url 'resumes:delete_resume' res.id %}" class="m-0" onsubmit="return confirm('Delete resume \'{{ res.title|escapejs }}\'?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete Resume">
+                                <i class="fa-regular fa-trash-can"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Attractive Empty State -->
+        <div class="saas-card p-5 text-center">
+            <div class="brand-mark mx-auto mb-3" style="width:64px;height:64px;font-size:1.6rem;">
+                <i class="fa-regular fa-file-lines"></i>
+            </div>
+            <h4 class="fw-bold mb-2">No Resumes Created Yet</h4>
+            <p class="text-muted mx-auto mb-4" style="max-width:480px;">
+                Start your first ATS-friendly resume with our 10-step wizard, or load a sample Software Engineer resume to test templates and Gemini AI tools.
+            </p>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a href="{% url 'resumes:create_resume' %}" class="btn btn-saas-primary px-4 py-2">
+                    <i class="fa-solid fa-plus me-1"></i> Create New Resume
+                </a>
+                <form method="post" action="{% url 'resumes:create_sample_resume' %}" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-saas-outline px-4 py-2">
+                        <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Load Sample Resume
+                    </button>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
