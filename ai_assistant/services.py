@@ -101,11 +101,25 @@ def _call_gemini(
         return {'success': True, 'configured': True, 'text': text, 'error': ''}
     except Exception as exc:
         logger.error("Gemini API error: %s", exc, exc_info=True)
+        err_str = str(exc)
+        if 'User location is not supported' in err_str or 'FAILED_PRECONDITION' in err_str:
+            friendly = (
+                "Google Gemini API rejected this request because the hosting server's region/IP "
+                "is not supported for Gemini Developer API access. To fix this in production, "
+                "deploy your Render Web Service in a supported US region (such as Oregon / US West "
+                "or Ohio / US East) using the same Neon DATABASE_URL and GEMINI_API_KEY."
+            )
+        elif 'RESOURCE_EXHAUSTED' in err_str or '429' in err_str:
+            friendly = (
+                "Gemini API free-tier quota limit reached temporarily. Please wait a minute and try again."
+            )
+        else:
+            friendly = f"Gemini AI request failed: {err_str}"
         return {
             'success': False,
             'configured': True,
             'text': '',
-            'error': f"Gemini AI request failed: {str(exc)}",
+            'error': friendly,
         }
 
 

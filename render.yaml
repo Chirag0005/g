@@ -2,6 +2,7 @@ services:
   - type: web
     name: resumecraft-ai
     runtime: python
+    region: oregon
     buildCommand: "./build.sh"
     startCommand: "python manage.py migrate --no-input && gunicorn config.wsgi:application"
     envVars:
