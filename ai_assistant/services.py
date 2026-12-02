@@ -5,6 +5,7 @@ Implements all 6 AI writing & diagnostic features while enforcing strict
 anti-hallucination rules and graceful handling when GEMINI_API_KEY is unset.
 """
 
+import importlib
 import json
 import logging
 import re
@@ -44,6 +45,21 @@ def _extract_json_block(raw_text: str):
     return json.loads(cleaned)
 
 
+def _build_http_options() -> types.HttpOptions:
+    """Builds v1beta HttpOptions and prefers IPv4 transport to avoid unmapped IPv6 cloud ranges."""
+    options_kwargs = {'api_version': 'v1beta'}
+    for mod_name in ('httpx', 'httpx2'):
+        try:
+            http_mod = importlib.import_module(mod_name)
+            options_kwargs['client_args'] = {
+                'transport': http_mod.HTTPTransport(local_address='0.0.0.0'),
+            }
+            break
+        except Exception:
+            continue
+    return types.HttpOptions(**options_kwargs)
+
+
 def _call_gemini(
     prompt: str,
     temperature: float = 0.35,
@@ -72,7 +88,7 @@ def _call_gemini(
     try:
         client = genai.Client(
             api_key=api_key,
-            http_options=types.HttpOptions(api_version='v1beta'),
+            http_options=_build_http_options(),
         )
         config_kwargs = {
             'temperature': temperature,
